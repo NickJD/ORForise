@@ -7,7 +7,6 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-ref', '--reference_annotation', required=True,
                     help='Which reference annotation file to use as reference?')
 parser.add_argument('-tp', '--tool_prediction', required=True, help='Tool genome prediction file')
-args = parser.parse_args()
 
 
 def main(reference_annotation,tool_prediction):
@@ -83,6 +82,7 @@ def main(reference_annotation,tool_prediction):
     print("finished")
 
 if __name__ == "__main__":
+    args = parser.parse_args()
     main(**vars(args))
 
     print("Complete")

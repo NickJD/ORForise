@@ -2,9 +2,9 @@
 import collections
 
 # Constants
-SHORT_ORF_LENGTH = 300
+SHORT_ORF_LENGTH = 100
 MIN_COVERAGE = 75
-ORForise_Version = 'v1.6.6'
+ORForise_Version = 'v1.7.0'
 CLOSING=("\n####\nThank you for using ORForise\nPlease report any issues to: https://github.com/NickJD/ORForise/issues\n"
         "Please Cite: https://doi.org/10.1093/bioinformatics/btab827\n"
         "#####")
@@ -47,13 +47,24 @@ def sortGenes(Genes):  # Will sort by given start position and then rearrange fo
 
 
 def gff_load(options,gff_in,dna_regions):
+    """Load selected GFF feature types into the historical FASTA mapping.
+
+    Selection is exact and accepts either a comma-separated string or an
+    iterable. The former implementation iterated strings character-by-character
+    and used substring matching, so ``CDS,exon`` could accidentally select genes.
+    """
+    gene_ident = getattr(options, 'gene_ident', ('CDS',))
+    if isinstance(gene_ident, str):
+        gene_types = {item.strip() for item in gene_ident.split(',') if item.strip()}
+    else:
+        gene_types = {str(item).strip() for item in gene_ident if str(item).strip()}
     count = 0
     for line in gff_in:  # Get gene loci from GFF - ID=Gene will also classify Pseudogenes as genes
         line_data = line.split('\t')
         if line.startswith('\n') or line.startswith('#') or 'European Nucleotide Archive' in line:  # Not to crash on empty lines in GFF
             continue
-        elif options.gene_ident[0] == 'ID=gene':
-            if line_data[0] in dna_regions and options.gene_ident[0] in line_data[8]:
+        elif 'ID=gene' in gene_types:
+            if len(line_data) == 9 and line_data[0] in dna_regions and 'ID=gene' in line_data[8]:
                 start = int(line_data[3])
                 stop = int(line_data[4])
                 strand = line_data[6]
@@ -65,7 +76,7 @@ def gff_load(options,gff_in,dna_regions):
                 if line_data[2] == 'region':
                     continue
                 elif line_data[0] in dna_regions:
-                    if any(gene_type in line_data[2] for gene_type in options.gene_ident): # line[2] for normal run
+                    if line_data[2] in gene_types:
                         start = int(line_data[3])
                         stop = int(line_data[4])
                         strand = line_data[6]
@@ -79,51 +90,11 @@ def gff_load(options,gff_in,dna_regions):
 
 
 def fasta_load(fasta_in):
-    dna_regions = collections.OrderedDict()
-    first = True
-    if '>' in fasta_in.readline().rstrip():
-        fasta_in.seek(0)
-        #### Default for when presented with standard fasta file
-        for line in fasta_in:
-            line = line.strip()
-            if line.startswith('>') and first == False:  # Check if first seq in file
-                dna_region_length = len(seq)
-                dna_regions.update({dna_region_id: (seq, dna_region_length, list(), None)})
-                seq = ''
-                dna_region_id = line.split()[0].replace('>', '')
-            elif line.startswith('>'):
-                seq = ''
-                dna_region_id = line.split()[0].replace('>', '')
-            else:
-                seq += str(line)
-                first = False
-        dna_region_length = len(seq)
-        dna_regions.update({dna_region_id: (seq, dna_region_length, list(), None)})
-    elif '##' in  fasta_in.readline().rstrip(): # Clunky and may fall over
-        fasta_in.seek(0)
-        #### Called when presented with Prokka GFF file so must get fasta from inside it
-        ### Get to genome seq
-        at_FASTA = False
-        for line in fasta_in:  # Get gene loci from GFF - ID=Gene will also classify Pseudogenes as genes
-            if line.startswith('##FASTA'):  # Not to crash on empty lines in GFF
-                at_FASTA = True
-            elif at_FASTA == True:
-                line = line.strip()
-                if line.startswith('>') and first == False:  # Check if first seq in file
-                    dna_region_length = len(seq)
-                    dna_regions.update({dna_region_id: (seq, dna_region_length, list(), None)})
-                    seq = ''
-                    dna_region_id = line.split()[0].replace('>', '')
-                elif line.startswith('>'):
-                    seq = ''
-                    dna_region_id = line.split()[0].replace('>', '')
-                else:
-                    seq += str(line)
-                    first = False
-        dna_region_length = len(seq)
-        dna_regions.update({dna_region_id: (seq, dna_region_length, list(), None)})
-
-    return dna_regions
+    from .io import read_fasta
+    sequences = read_fasta(fasta_in)
+    return collections.OrderedDict(
+        (seqid, (sequence, len(sequence), list(), None)) for seqid, sequence in sequences.items()
+    )
 
 
 def get_rep_metrics(result):

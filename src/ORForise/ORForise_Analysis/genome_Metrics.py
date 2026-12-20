@@ -1,9 +1,9 @@
 import argparse
-import numpy as np
 import os
+from statistics import median
 
 try:
-    from ORForise.src.ORForise.utils import *  # local file
+    from ORForise.utils import *
 except ImportError:
     from ORForise.utils import *
 
@@ -105,9 +105,9 @@ def genome_Metrics(fasta_in, gff_in, output_file):
 
     genome_Rev = revCompIterative(genome_Seq)
     genome_Size = len(genome_Seq)
-    coding_Regions = np.zeros((genome_Size), dtype=int)
-    non_Coding_Regions = np.zeros((genome_Size), dtype=int)
-    all_gene_Regions = np.zeros((genome_Size), dtype=int)
+    coding_Regions = [0] * genome_Size
+    non_Coding_Regions = [0] * genome_Size
+    all_gene_Regions = [0] * genome_Size
     protein_coding_genes = collections.OrderedDict()
     non_protein_coding_genes = collections.OrderedDict()
     strands = collections.defaultdict(int)
@@ -121,12 +121,12 @@ def genome_Metrics(fasta_in, gff_in, output_file):
                 if "CDS" in line[2] and len(line) == 9:
                     start = int(line[3])
                     stop = int(line[4])
-                    length = stop - start
-                    all_gene_Regions[start - 1:stop] = [1]
+                    length = stop - start + 1
+                    all_gene_Regions[start - 1:stop] = [1] * (stop - start + 1)
                     strand = line[6]
                     strands[strand] += 1
                     lengths_PCG.append(length)
-                    coding_Regions[start - 1:stop] = [1]
+                    coding_Regions[start - 1:stop] = [1] * (stop - start + 1)
                     gene = str(start) + ',' + str(stop) + ',' + strand
                     protein_coding_genes.update({count: gene})
                     if '+' in strand:
@@ -164,8 +164,8 @@ def genome_Metrics(fasta_in, gff_in, output_file):
                         stop = int(line[4])
                         strand = line[6]
                         gene = str(start) + ',' + str(stop) + ',' + strand
-                        all_gene_Regions[start - 1:stop] = [1]
-                        non_Coding_Regions[start - 1:stop] = [1]
+                        all_gene_Regions[start - 1:stop] = [1] * (stop - start + 1)
+                        non_Coding_Regions[start - 1:stop] = [1] * (stop - start + 1)
                         non_protein_coding_genes.update({nc_Count: gene})
                         nc_Count += 1
 
@@ -178,13 +178,13 @@ def genome_Metrics(fasta_in, gff_in, output_file):
             elif '-' in strand:
                 gene_Neg_Olap.append(0)
 
-    median_PCG = np.median(lengths_PCG)
+    median_PCG = median(lengths_PCG) if lengths_PCG else 0
     gene_Overlaps = gene_Neg_Olap + gene_Pos_Olap
-    median_PCG_Olap = np.median(gene_Overlaps)
-    longest_Olap = max(gene_Overlaps)
-    coding_Percentage = 100 * float(np.count_nonzero(coding_Regions)) / float(genome_Size)
-    non_coding_Percentage = 100 * float(np.count_nonzero(non_Coding_Regions)) / float(genome_Size)
-    all_gene_Percentage = 100 * float(np.count_nonzero(all_gene_Regions)) / float(genome_Size)
+    median_PCG_Olap = median(gene_Overlaps) if gene_Overlaps else 0
+    longest_Olap = max(gene_Overlaps, default=0)
+    coding_Percentage = 100 * sum(bool(value) for value in coding_Regions) / float(genome_Size)
+    non_coding_Percentage = 100 * sum(bool(value) for value in non_Coding_Regions) / float(genome_Size)
+    all_gene_Percentage = 100 * sum(bool(value) for value in all_gene_Regions) / float(genome_Size)
     start_Codons, stop_Codons = [], []
     for gene in protein_coding_genes.values():
         start = int(gene.split(',')[0])
@@ -209,9 +209,9 @@ def genome_Metrics(fasta_in, gff_in, output_file):
         len(lengths_PCG)) + " ,Median Length of PCGs: " + str(median_PCG) + ", Min Length of PCGs: " + str(
         min(lengths_PCG)) + ", Max Length of PCGs: " + str(max(lengths_PCG)) +
               ", Number of PCGs on Pos Strand: " + str(strands['+']) + ", Number of PCGs on Neg Strand: " + str(
-                strands['-']) + "\nGenome-Wide GC Content: " + format(np.median(genome_GC),
+                strands['-']) + "\nGenome-Wide GC Content: " + format(median(genome_GC) if isinstance(genome_GC, (list, tuple)) else genome_GC,
                                                                       '.2f') + "Median GC of PCGs: " + format(
-                np.median(pcg_GC), '.2f') + ", Number of Overlapping PCGs: " + str(len(gene_Overlaps)) +
+                median(pcg_GC) if pcg_GC else 0, '.2f') + ", Number of Overlapping PCGs: " + str(len(gene_Overlaps)) +
               ", Longest PCG Overlap: " + str(longest_Olap) + ", Median PCG Overlap: " + str(
                 median_PCG_Olap) + ", Number of PCGs less than 100 amino acids: " + str(len(short_PCGs)) +
 

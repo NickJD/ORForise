@@ -2,14 +2,14 @@ import copy
 
 import argparse
 import collections
+from statistics import mean
 
-from ORForise.src.ORForise.utils import *
+from ORForise.utils import *
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
 parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
 parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
-args = parser.parse_args()
 
 
 def gc_count(dna):
@@ -211,7 +211,7 @@ def genes_in(genome, genome_Seq, genome_Seq_Rev, genome_Size, genes):
                     start = int(line[3])
                     stop = int(line[4])
                     strand = line[6]
-                    length = stop - start
+                    length = stop - start + 1
                     gene = str(start) + '_' + str(stop)
                     if '+' in strand:
                         seq = genome_Seq[start - 1:stop]
@@ -262,25 +262,23 @@ if __name__ == "__main__":
     gene_Lengths, genes_detected_Lengths, missed_Lengths, partial_Lengths, unmatched_Lengths = [], [], [], [], []
 
     for pos in genes.keys():
-        gene_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]))
+        gene_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]) + 1)
     for pos in genes_detected.keys():
-        genes_detected_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]))
+        genes_detected_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]) + 1)
     for pos in partial_matches.keys():
-        partial_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]))
+        partial_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]) + 1)
     for pos in missed_genes.keys():
-        missed_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]))
+        missed_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]) + 1)
     for pos in unmatched_ORFs.keys():
-        unmatched_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]))
-
-    import numpy as np
+        unmatched_Lengths.append(int(pos.split('_')[1]) - int(pos.split('_')[0]) + 1)
 
     print(len(gene_Lengths))
     print(gene_Lengths)
-    print(np.mean(gene_Lengths))
+    print(mean(gene_Lengths) if gene_Lengths else 0)
     print(len(partial_Lengths))
     print(partial_Lengths)
     print(len(missed_Lengths))
     print(missed_Lengths)
     print(len(unmatched_Lengths))
     print(unmatched_Lengths)
-    print(np.mean(unmatched_Lengths))
+    print(mean(unmatched_Lengths) if unmatched_Lengths else 0)

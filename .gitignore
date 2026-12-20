@@ -4,3 +4,7 @@ __pycache__/
 src/ORForise.egg-info/
 
 dist/
+
+.DS_Store
+
+build/

@@ -5,7 +5,6 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
 parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
 parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
-args = parser.parse_args()
 
 
 def revCompIterative(watson):

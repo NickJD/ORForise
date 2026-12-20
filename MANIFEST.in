@@ -1,0 +1,14 @@
+include README.md
+include CHANGES.md
+include LICENSE
+include pyproject.toml
+include requirements.txt
+include .github/workflows/tests.yml
+recursive-include scripts *.py
+recursive-include tests *.py *.json
+recursive-include tests/fixtures *.txt
+
+# Minimal distributed fixtures required to run the source-distribution tests.
+include Test_Data/Genomes/E-coli/Escherichia_coli.fasta
+include Test_Data/Genomes/E-coli/Escherichia_coli.gff
+include Test_Data/Genomes/E-coli/Prodigal_Escherichia_coli.gff

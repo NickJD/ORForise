@@ -1,15 +1,14 @@
 import argparse
 import collections
-import numpy as np
+from statistics import median
 
-from ORForise.src.ORForise.utils import *
+from ORForise.utils import *
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
 parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
 parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
 
-args = parser.parse_args()
 
 
 def gc_count(dna):
@@ -167,7 +166,7 @@ def result_compare(genome, results_file):
                         seq = (genome_Seq[start - 1:stop])
                     startCodon = seq[0:3]
                     stopCodon = seq[-3:]
-                    length = stop - start
+                    length = stop - start + 1
                     n_per, gc = gc_count(seq)
                     pos = str(start) + '_' + str(stop)
                     if pos in list_MG:
@@ -215,7 +214,7 @@ def result_compare(genome, results_file):
         ### printed out to confirm figure lengths
         start = key.split('_')[0]
         stop = key.split('_')[1]
-        m_length = int(stop) - int(start)
+        m_length = int(stop) - int(start) + 1
         missed_lengths.append(m_length)
         if key in genes:
             del genes[key]
@@ -224,16 +223,16 @@ def result_compare(genome, results_file):
     for key in genes.keys():
         start = key.split('_')[0]
         stop = key.split('_')[1]
-        g_length = int(stop) - int(start)
+        g_length = int(stop) - int(start) + 1
         gene_lengths.append(g_length)
 
     print("Number of Genes Missed:" + str(len(missed_lengths)) + '\nLengths of Genes Missed:\n' + str(missed_lengths))
 
-    median_PCG = np.median(lengths_PCG)
-    median_PCG_Olap = np.median(genes_Overlap)
-    longest_Olap = max(genes_Overlap)
+    median_PCG = median(lengths_PCG) if lengths_PCG else 0
+    median_PCG_Olap = median(genes_Overlap) if genes_Overlap else 0
+    longest_Olap = max(genes_Overlap, default=0)
     num_overlaps = len(genes_Overlap)
-    gc_median = format(np.median(pcg_GC), '.2f')
+    gc_median = format(median(pcg_GC) if pcg_GC else 0, '.2f')
     num_Short_PCGs = len(short_PCGs)
 
     atg_P, gtg_P, ttg_P, att_P, ctg_P, other_Starts_P, other_Starts = start_Codon_Count(genes)

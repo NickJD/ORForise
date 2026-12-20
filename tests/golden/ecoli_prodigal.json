@@ -1,0 +1,10 @@
+{
+  "reference_features": 5222,
+  "prediction_features": 5229,
+  "detected_reference_features": 5220,
+  "exact_matches": 5218,
+  "partial_matches": 2,
+  "missed_reference_features": 2,
+  "unmatched_prediction_features": 9,
+  "sequence_extraction_failure_count": 0
+}

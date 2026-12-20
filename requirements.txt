@@ -1,2 +1,1 @@
-numpy>=1.22.0
-ORForise
+# ORForise 1.7 has no third-party runtime dependencies.

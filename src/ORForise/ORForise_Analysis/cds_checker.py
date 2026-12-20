@@ -4,7 +4,7 @@ import collections
 from datetime import date
 import sys
 try:
-    from ORForise.src.ORForise.utils import revCompIterative
+    from ORForise.utils import revCompIterative
 except ImportError:
 
      from ORForise.utils import revCompIterative
@@ -16,7 +16,6 @@ parser.add_argument('-dna', '--genome_dna', required=True, help='Genome DNA file
                                                                 'are based on')
 parser.add_argument('-gff', '--genome_gff', required=True,
                     help='Which annotation file to add to reference annotation?')
-args = parser.parse_args()
 
 
 
@@ -72,6 +71,7 @@ def cds_checker(genome_dna,genome_gff):
 
 
 if __name__ == "__main__":
+    args = parser.parse_args()
     cds_checker(**vars(args))
 
     print("Complete")

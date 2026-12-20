@@ -1,32 +1,40 @@
 [build-system]
-requires = ["setuptools", "wheel", "levenshtein"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ORForise"
-version = "1.6.6"
+version = "1.7.0"
 authors = [
     {name = "Nicholas Dimonaco", email = "nicholas@dimonaco.co.uk"}
 ]
 description = "ORForise - A platform for analysing and comparing genome annotations."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
 keywords = ["Genome annotation", "Gene Prediction"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
 ]
 dependencies = [
-
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=9.0"]
 
 [project.urls]
 Homepage = "https://github.com/NickJD/ORForise"
 "Bug Tracker" = "https://github.com/NickJD/ORForise/issues"
 
 [project.scripts]
+    orforise = "ORForise.cli:main"
     Annotation-Compare = "ORForise.Annotation_Compare:main"
     annotation-compare = "ORForise.Annotation_Compare:main"
     Aggregate-Compare = "ORForise.Aggregate_Compare:main"
@@ -53,6 +61,5 @@ include = ["ORForise*"]
 [tool.setuptools.package-data]
 ORForise = [
 ]
-
 
 

@@ -1,9 +1,8 @@
 import argparse
-import numpy as np
+from statistics import median
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-g', '--genome_to_compare', default='', help='Which genome to analyse?')
-args = parser.parse_args()
 
 
 def genome_Lengths(genome_to_compare):
@@ -15,14 +14,15 @@ def genome_Lengths(genome_to_compare):
                 if "CDS" in line[2] and len(line) == 9:
                     start = int(line[3])
                     stop = int(line[4])
-                    length = stop - start
+                    length = stop - start + 1
                     lengths.append(length)
             except IndexError:
                 # print(line)
                 continue
     print("Number of Genes: " + str(len(lengths)) +
-          '\tMedian Length of Genes: ' + str(np.median(lengths)) + '\nGenes Lengths:\n' + str(lengths))
+          '\tMedian Length of Genes: ' + str(median(lengths) if lengths else 0) + '\nGenes Lengths:\n' + str(lengths))
 
 
 if __name__ == "__main__":
+    args = parser.parse_args()
     genome_Lengths(**vars(args))

@@ -6,7 +6,6 @@ parser.add_argument('-mg', '--missing_genes', default='', help='Which set of gen
 parser.add_argument('-g', '--genome_to_compare', required=True,
                     help='Which genome to analyse? Genome files have same prefix'
                          ' - .fa and .gff appended')
-args = parser.parse_args()
 
 
 def comparator(missing_genes, genome_to_compare):
@@ -43,4 +42,5 @@ def comparator(missing_genes, genome_to_compare):
 
 
 if __name__ == "__main__":
+    args = parser.parse_args()
     comparator(**vars(args))

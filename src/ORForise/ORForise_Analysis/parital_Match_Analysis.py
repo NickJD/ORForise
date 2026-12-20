@@ -1,14 +1,13 @@
 import argparse
 import collections
-import numpy as np
 import sys
+from statistics import median
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
 parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
 parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
 
-args = parser.parse_args()
 
 
 def gc_count(dna):
@@ -128,8 +127,8 @@ def result_compare(genome, results_file):
 
     partial_genes = collections.OrderedDict()
     partial_genes, orf_Lengths, gene_Lengths = partial_gene_read(results_file, partial_genes)
-    orf_Median = np.median(orf_Lengths)
-    gene_Median = np.median(gene_Lengths)
+    orf_Median = median(orf_Lengths) if orf_Lengths else 0
+    gene_Median = median(gene_Lengths) if gene_Lengths else 0
     strands = collections.defaultdict(int, {'-': 0, '+': 0})
     # Hard coded codons - Not ideal - default dicts?
     gene_Starts = collections.OrderedDict(
@@ -155,8 +154,8 @@ def result_compare(genome, results_file):
         except KeyError:
             sys.exit("Key Error: " + str(data))
 
-    gene_Median_GC = np.median(gene_GC)
-    orf_Median_GC = np.median(orf_GC)
+    gene_Median_GC = median(gene_GC) if gene_GC else 0
+    orf_Median_GC = median(orf_GC) if orf_GC else 0
     # atg_P = format(100* gene_Starts['ATG'] / len(gene_Lengths),'.2f')
     # gtg_P = format(100 * gene_Starts['GTG'] / len(gene_Lengths),'.2f')
     # ttg_P = format(100 * gene_Starts['TTG'] / len(gene_Lengths),'.2f')
@@ -164,7 +163,6 @@ def result_compare(genome, results_file):
     # ctg_P = format(100 * gene_Starts['CTG']  / len(gene_Lengths),'.2f')
     # #other_Start_P = format(100 * other / len(gene_Lengths),'.2f')
     #
-    # orf_GC_Median = format(np.median(pcg_GC),'.2f')
     # num_Short_PCGs = len(short_PCGs)
     #
     # partial_genes = detail_transfer(genes,partial_genes)
