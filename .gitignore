@@ -1,10 +1,13 @@
-
 __pycache__/
 
-src/ORForise.egg-info/
+*.egg-info/
 
 dist/
 
 .DS_Store
 
 build/
+
+# Generated comparison/aggregate report output (never commit generated reports)
+release_test_*/
+*_report/

@@ -51,15 +51,11 @@ Homepage = "https://github.com/NickJD/ORForise"
     list-tools = "ORForise.List_Tools:main"
 
 
-[tool.setuptools]
-include-package-data = true
-
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["ORForise*"]
 
-[tool.setuptools.package-data]
-ORForise = [
-]
+# The distribution ships code only. Example tool outputs live in Test_Data/ at the
+# repository root and are intentionally excluded from the installed package.
 
 

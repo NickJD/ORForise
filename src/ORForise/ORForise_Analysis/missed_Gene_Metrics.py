@@ -1,13 +1,17 @@
 import argparse
 import collections
+import os
 from statistics import median
 
 from ORForise.utils import *
 
 parser = argparse.ArgumentParser()
-parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
-parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
-parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
+parser.add_argument('-fa', '--genome_fasta', default='', help='Reference genome FASTA file (default: ../Genomes/<genome>.fa relative to the working directory)')
+parser.add_argument('-gff', '--genome_gff', default='', help='Reference annotation GFF file (default: ../Genomes/<genome>.gff relative to the working directory)')
+parser.add_argument('-tp', '--tool_results', default='', help='Tool result file to compare (default: ../Tools/<tool>/<tool>_<genome>[_<parameters>].csv relative to the working directory)')
+parser.add_argument('-t', '--tool', default='', help='Tool name whose results are compared (used with -g to build the default results path)')
+parser.add_argument('-p', '--parameters', default='', help='Optional parameters for the prediction tool (part of the default results file name)')
+parser.add_argument('-g', '--genome', default='', help='Genome name used to build the default genome and results paths')
 
 
 
@@ -128,9 +132,9 @@ def detail_transfer(genes, missed_genes):
     return missed_genes
 
 
-def result_compare(genome, results_file):
+def result_compare(fasta_path, gff_path, results_file, genome):
     genome_Seq = ""
-    with open('../Genomes/' + genome + '.fa', 'r') as genome_file:
+    with open(fasta_path, 'r') as genome_file:
         for line in genome_file:
             line = line.replace("\n", "")
             if ">" not in line:
@@ -149,7 +153,7 @@ def result_compare(genome, results_file):
     genes_strand = collections.defaultdict(int)
     genes_Missed_strand = collections.defaultdict(int)
     short_PCGs, short_Missed_PCGs, pcg_GC, pcg_Missed_GC, lengths_PCG, lengths_Missed_PCG, genes_Overlap, genes_Missed_Overlap = [], [], [], [], [], [], [], []
-    with open('../Genomes/' + genome + '.gff', 'r') as genome_gff:
+    with open(gff_path, 'r') as genome_gff:
         for line in genome_gff:
             line = line.split('\t')
             try:
@@ -266,11 +270,7 @@ def result_compare(genome, results_file):
 
 if __name__ == "__main__":
     options = parser.parse_args()
-    parameters = options.parameters
-    tool = options.tool
-    genome = options.genome
-    if parameters:
-        results_file = open('../Tools/' + tool + '/' + tool + '_' + genome + '_' + parameters + '.csv')
-    else:
-        results_file = open('../Tools/' + tool + '/' + tool + '_' + genome + '.csv')
-    result_compare(genome, results_file)
+    fasta_path, gff_path, results_path = analysis_inputs(options)
+    genome = options.genome or os.path.splitext(os.path.basename(fasta_path))[0]
+    with open(results_path, 'r') as results_file:
+        result_compare(fasta_path, gff_path, results_file, genome)

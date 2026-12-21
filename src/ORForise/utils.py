@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import collections
+import sys
 
 # Constants
 SHORT_ORF_LENGTH = 100
@@ -8,6 +9,55 @@ ORForise_Version = 'v1.7.0'
 CLOSING=("\n####\nThank you for using ORForise\nPlease report any issues to: https://github.com/NickJD/ORForise/issues\n"
         "Please Cite: https://doi.org/10.1093/bioinformatics/btab827\n"
         "#####")
+
+
+def warn_deprecated_path(default):  # Warns about a defaulted relative input path
+    sys.stderr.write(
+        "warning: defaulting to the deprecated relative path " + repr(default) +
+        "; pass an explicit file path instead\n"
+    )
+    return default
+
+
+_INPUT_FLAGS = {
+    "fasta": "-fa/--genome_fasta",
+    "gff": "-gff/--genome_gff",
+    "results": "-tp/--tool_results",
+}
+
+
+def analysis_inputs(options, require=("fasta", "gff", "results")):
+    """Resolve (fasta, gff, results) input paths from shared analysis CLI options.
+
+    Explicit arguments (-fa/-gff/-tp) take precedence. Omitted arguments fall
+    back to the historical CWD-relative defaults built from the tool/genome
+    names, with a deprecation warning because those defaults only resolve from
+    one working directory.
+    """
+    tool = getattr(options, "tool", "") or ""
+    parameters = getattr(options, "parameters", "") or ""
+    genome = getattr(options, "genome", "") or ""
+
+    fasta = getattr(options, "genome_fasta", "") or ""
+    gff = getattr(options, "genome_gff", "") or ""
+    results = getattr(options, "tool_results", "") or ""
+
+    if not fasta and genome:
+        fasta = warn_deprecated_path("../Genomes/" + genome + ".fa")
+    if not gff and genome:
+        gff = warn_deprecated_path("../Genomes/" + genome + ".gff")
+    if not results and (tool or genome):
+        suffix = "_" + parameters if parameters else ""
+        results = warn_deprecated_path("../Tools/" + tool + "/" + tool + "_" + genome + suffix + ".csv")
+
+    resolved = {"fasta": fasta, "gff": gff, "results": results}
+    missing = [_INPUT_FLAGS[name] for name in require if not resolved[name]]
+    if missing:
+        raise SystemExit(
+            "error: missing input(s): " + ", ".join(missing) +
+            "; pass explicit file paths or -g/-t names to use the deprecated relative defaults"
+        )
+    return fasta, gff, results
 
 
 def revCompIterative(watson):  # Gets Reverse Complement

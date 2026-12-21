@@ -20,6 +20,24 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -v
       - run: python -m build
+      - name: Distribution contains code only
+        run: |
+          # Fail if the wheel gains non-Python files or an oversized artifact.
+          python - <<'EOF'
+          import glob, os, sys, zipfile
+          problems = []
+          for whl in glob.glob("dist/*.whl"):
+              if os.path.getsize(whl) > 2_097_152:
+                  problems.append(f"{whl} exceeds 2 MiB; example data must not ship in the package")
+              for name in zipfile.ZipFile(whl).namelist():
+                  if "dist-info" in name or name.endswith("/"):
+                      continue
+                  if not name.endswith(".py"):
+                      problems.append(f"{whl}: unexpected non-code file: {name}")
+          for problem in problems:
+              print(problem)
+          sys.exit(1 if problems else 0)
+          EOF
       - name: Clean-wheel smoke test
         run: |
           python -m venv wheel-smoke

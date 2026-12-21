@@ -1,13 +1,16 @@
 import argparse
 from statistics import median
 
+from ORForise.utils import warn_deprecated_path
+
 parser = argparse.ArgumentParser()
-parser.add_argument('-g', '--genome_to_compare', default='', help='Which genome to analyse?')
+parser.add_argument('-g', '--genome_to_compare', default='', help='Genome name used to build the default annotation path (deprecated; prefer -gff)')
+parser.add_argument('-gff', '--genome_gff', default='', help='Reference annotation GFF file (default: ../Genomes/<genome>.gff relative to the working directory)')
 
 
-def genome_Lengths(genome_to_compare):
+def genome_Lengths(gff_path):
     lengths = []
-    with open('../Genomes/' + genome_to_compare + '.gff', 'r') as genome_gff:
+    with open(gff_path, 'r') as genome_gff:
         for line in genome_gff:
             line = line.split('\t')
             try:
@@ -25,4 +28,10 @@ def genome_Lengths(genome_to_compare):
 
 if __name__ == "__main__":
     args = parser.parse_args()
-    genome_Lengths(**vars(args))
+    if args.genome_gff:
+        gff_path = args.genome_gff
+    elif args.genome_to_compare:
+        gff_path = warn_deprecated_path("../Genomes/" + args.genome_to_compare + ".gff")
+    else:
+        parser.error("provide -gff/--genome_gff (or -g/--genome_to_compare to use the deprecated relative default)")
+    genome_Lengths(gff_path)

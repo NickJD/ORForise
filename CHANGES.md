@@ -1,5 +1,33 @@
 # ORForise changes
 
+## Unreleased
+
+### Repository and packaging
+
+- Moved all example and historical tool outputs (~476 MB across 319 files) out
+  of the importable package into `Test_Data/`, one subdirectory per tool or
+  workflow, and documented the layout in `Test_Data/README.md`.
+- The installed distribution now declares code only: removed
+  `include-package-data` and the empty package-data declaration from
+  `pyproject.toml`, so no data file can enter the wheel or source
+  distribution implicitly.
+- CI now fails the build if the wheel gains non-Python files or exceeds 2 MiB.
+
+### Bundled analysis helpers
+
+- The `ORForise_Analysis` helpers now accept explicit input paths:
+  `-fa/--genome_fasta`, `-gff/--genome_gff`, and `-tp/--tool_results` on
+  `result_File_Analysis`, `missed_Gene_Metrics`, `parital_Match_Analysis`, and
+  `start_Codon_Substitution`; `gene_Lenghts` accepts `-gff/--genome_gff`.
+- The historical CWD-relative defaults built from `-t`/`-p`/`-g`
+  (`../Genomes/<genome>.fa|.gff` and `../Tools/<tool>/<tool>_<genome>.csv`)
+  are deprecated: they only resolve from one working directory, and each use
+  now prints a warning to stderr. Explicit file arguments take precedence.
+- Missing inputs are reported as a clear error instead of an obscure
+  `FileNotFoundError` from a relative path.
+- Added `tests/test_orforise_analysis.py` covering all seven helper modules,
+  including the deprecated relative-path fallback.
+
 ## 1.7.0 — correctness, usability, and scientific-rigor release
 
 This release replaces the duplicated workflow-specific parsing and matching code with shared, tested components. It intentionally changes results where v1.6.6 contained confirmed logic errors. Existing executable names remain installed, but the preferred interface is `orforise <command>`.

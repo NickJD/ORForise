@@ -18,6 +18,14 @@ python -m pip install -e '.[test]'
 python -m unittest discover -s tests -v
 ```
 
+## Example data
+
+The repository's `Test_Data/` directory holds reference genomes, reference
+annotations, and sample per-tool outputs used by the examples and test suite
+(see [`Test_Data/README.md`](Test_Data/README.md)). This data is not
+installed with the package: the distribution contains code only, and no
+command reads example data at runtime.
+
 ## Unified command line
 
 ```text

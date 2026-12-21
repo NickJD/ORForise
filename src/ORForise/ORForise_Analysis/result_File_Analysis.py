@@ -7,9 +7,12 @@ from statistics import mean
 from ORForise.utils import *
 
 parser = argparse.ArgumentParser()
-parser.add_argument('-t', '--tool', required=True, help='Which tool to compare?')
-parser.add_argument('-p', '--parameters', required=False, help='Optional parameters for prediction tool.')
-parser.add_argument('-g', '--genome', required=True, help='Which genome to analyse?')
+parser.add_argument('-fa', '--genome_fasta', default='', help='Reference genome FASTA file (default: ../Genomes/<genome>.fa relative to the working directory)')
+parser.add_argument('-gff', '--genome_gff', default='', help='Reference annotation GFF file (default: ../Genomes/<genome>.gff relative to the working directory)')
+parser.add_argument('-tp', '--tool_results', default='', help='Tool result file to compare (default: ../Tools/<tool>/<tool>_<genome>[_<parameters>].csv relative to the working directory)')
+parser.add_argument('-t', '--tool', default='', help='Tool name whose results are compared (used with -g to build the default results path)')
+parser.add_argument('-p', '--parameters', default='', help='Optional parameters for the prediction tool (part of the default results file name)')
+parser.add_argument('-g', '--genome', default='', help='Genome name used to build the default genome and results paths')
 
 
 def gc_count(dna):
@@ -97,10 +100,10 @@ def detail_transfer(genes, missed_genes):
     return missed_genes
 
 
-def get_genome(genome):
+def get_genome(fasta_path):
     genome_Seq = ""
-    with open('../Genomes/' + genome + '.fa', 'r') as genome:
-        for line in genome:
+    with open(fasta_path, 'r') as genome_file:
+        for line in genome_file:
             line = line.replace("\n", "")
             if not line.startswith('>'):
                 genome_Seq += str(line)
@@ -202,8 +205,8 @@ def unmatched_ORFs_in(unmatched_ORFs, results_file):
     return unmatched_ORFs
 
 
-def genes_in(genome, genome_Seq, genome_Seq_Rev, genome_Size, genes):
-    with open('../Genomes/' + genome + '.gff', 'r') as genome_gff:
+def genes_in(gff_path, genome_Seq, genome_Seq_Rev, genome_Size, genes):
+    with open(gff_path, 'r') as genome_gff:
         for line in genome_gff:
             line = line.split('\t')
             try:
@@ -227,8 +230,8 @@ def genes_in(genome, genome_Seq, genome_Seq_Rev, genome_Size, genes):
     return genes
 
 
-def extract_results(genome, results_file):
-    genome_Seq = get_genome(genome)
+def extract_results(fasta_path, gff_path, results_file):
+    genome_Seq = get_genome(fasta_path)
     genome_Seq_Rev = revCompIterative(genome_Seq)
     genome_Size = len(genome_Seq)
     genes = collections.OrderedDict()
@@ -236,7 +239,7 @@ def extract_results(genome, results_file):
     missed_genes = collections.OrderedDict()
     unmatched_ORFs = collections.OrderedDict()
 
-    genes = genes_in(genome, genome_Seq, genome_Seq_Rev, genome_Size, genes)
+    genes = genes_in(gff_path, genome_Seq, genome_Seq_Rev, genome_Size, genes)
     genes_detected = copy.deepcopy(genes)
     missed_genes, genes_detected = missed_genes_in(genes_detected, missed_genes, results_file)
     results_file.seek(0, 0)  # Reset file position
@@ -250,15 +253,10 @@ def extract_results(genome, results_file):
 
 if __name__ == "__main__":
     options = parser.parse_args()
-    parameters = options.parameters
-    tool = options.tool
-    genome = options.genome
-    if parameters:
-        results_file = open('../Tools/' + tool + '/' + tool + '_' + genome + '_' + parameters + '.csv')
-    else:
-        results_file = open('../Tools/' + tool + '/' + tool + '_' + genome + '.csv')
+    fasta_path, gff_path, results_path = analysis_inputs(options)
+    results_file = open(results_path, 'r')
 
-    genes, genes_detected, missed_genes, partial_matches, unmatched_ORFs = extract_results(genome, results_file)
+    genes, genes_detected, missed_genes, partial_matches, unmatched_ORFs = extract_results(fasta_path, gff_path, results_file)
     gene_Lengths, genes_detected_Lengths, missed_Lengths, partial_Lengths, unmatched_Lengths = [], [], [], [], []
 
     for pos in genes.keys():
